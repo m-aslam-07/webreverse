@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>3ncrypt</title>
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Courier New', monospace;
+  }
+
+  body {
+    background: linear-gradient(135deg, #0a0a2a, #1a1a4a, #0a0a2a);
+    color: #ffffff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  h2 {
+    font-size: 3.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    text-shadow: 
+      0 0 15px #0066ff,
+      0 0 30px #0066ff,
+      0 0 60px #0066ff;
+    animation: glow 2s ease-in-out infinite alternate;
+    position: relative;
+    color: #66ccff;
+  }
+
+  h2::after {
+    content: '_';
+    animation: blink 1s infinite;
+    font-weight: bold;
+    position: absolute;
+  }
+
+  @keyframes glow {
+    from {
+      text-shadow: 0 0 15px #0066ff, 0 0 30px #0066ff;
+    }
+    to {
+      text-shadow: 0 0 30px #0066ff, 0 0 60px #0066ff, 0 0 90px #0066ff;
+    }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .container {
+    background: rgba(10, 15, 40, 0.95);
+    border: 3px solid #3366ff;
+    border-radius: 15px;
+    padding: 50px;
+    width: 95%;
+    max-width: 1400px;
+    min-height: 400px;
+    box-shadow: 
+      0 0 40px rgba(51, 102, 255, 0.5),
+      inset 0 0 30px rgba(51, 102, 255, 0.15);
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center everything horizontally */
+  }
+
+  .input-group {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 3rem;
+    align-items: center;
+    width: 50%; /* Half width for input group */
+    justify-content: center; /* Center the input group */
+  }
+
+  #inp {
+    flex: 1;
+    padding: 18px 30px;
+    background: rgba(5, 10, 30, 0.95);
+    border: 2px solid #3366ff;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 1.3rem;
+    outline: none;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    width: 100%;
+    max-width: 500px; /* Limit max width */
+  }
+
+  #inp:focus {
+    box-shadow: 0 0 30px rgba(51, 102, 255, 0.8);
+    border-color: #6699ff;
+    background: rgba(15, 25, 60, 0.95);
+  }
+
+  #inp::placeholder {
+    color: rgba(153, 204, 255, 0.7);
+    font-size: 1.2rem;
+  }
+
+  button {
+    padding: 18px 50px;
+    background: linear-gradient(45deg, #3366ff, #66aaff);
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 25px rgba(51, 102, 255, 0.5);
+    white-space: nowrap;
+    min-width: 200px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
+  }
+
+  button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(51, 102, 255, 0.7);
+    background: linear-gradient(45deg, #4477ff, #77bbff);
+  }
+
+  button:active {
+    transform: translateY(-1px);
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: 0.6s;
+  }
+
+  button:hover::before {
+    left: 100%;
+  }
+
+  pre {
+    background: rgba(5, 10, 30, 0.95);
+    border: 2px solid #3366ff;
+    border-radius: 10px;
+    padding: 35px 40px;
+    min-height: 120px;
+    max-height: 180px;
+    color: #66ccff;
+    font-family: 'Courier New', monospace;
+    font-size: 1.4rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin-top: 40px;
+    position: relative;
+    font-weight: 600;
+    line-height: 1.8;
+    width: 50%; /* Half width for output box */
+    text-align: center; /* Center text inside */
+  }
+
+  pre::before {
+    content: 'OUTPUT';
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%); /* Center the label */
+    background: #0a0a2a;
+    padding: 5px 25px;
+    font-size: 1.1rem;
+    color: #66ccff;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border: 2px solid #3366ff;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+
+  .scan-line {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #0066ff, #66aaff, #0066ff, transparent);
+    animation: scan 5s linear infinite;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  @keyframes scan {
+    0% {
+      top: 0;
+      opacity: 0.9;
+    }
+    100% {
+      top: 100%;
+      opacity: 0.2;
+    }
+  }
+
+  .binary-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.1;
+    z-index: -1;
+  }
+
+  .binary-digit {
+    position: absolute;
+    color: #66aaff;
+    font-size: 18px;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    animation: fall linear infinite;
+    text-shadow: 0 0 10px rgba(102, 170, 255, 0.6);
+  }
+
+  @keyframes fall {
+    to {
+      transform: translateY(100vh) rotate(180deg);
+    }
+  }
+
+  .section-label {
+    color: #66aaff;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: bold;
+    text-align: center; /* Center labels */
+    width: 100%;
+  }
+
+  .input-container {
+    margin-bottom: 40px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center input section */
+  }
+
+  .output-container {
+    margin-top: 50px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Center output section */
+  }
+
+  /* Tech grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+      linear-gradient(rgba(51, 102, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(51, 102, 255, 0.08) 1px, transparent 1px);
+    background-size: 70px 70px;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Glowing corners for the container */
+  .container::before,
+  .container::after {
+    content: '';
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    border: 3px solid #66aaff;
+    z-index: 1;
+  }
+
+  .container::before {
+    top: -12px;
+    left: -12px;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: -3px -3px 15px #66aaff;
+  }
+
+  .container::after {
+    bottom: -12px;
+    right: -12px;
+    border-left: none;
+    border-top: none;
+    box-shadow: 3px 3px 15px #66aaff;
+  }
+
+  /* Additional corner elements for wider look */
+  .container .corner-top-right,
+  .container .corner-bottom-left {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    border: 3px solid #66aaff;
+    z-index: 1;
+  }
+
+  .container .corner-top-right {
+    top: -12px;
+    right: -12px;
+    border-left: none;
+    border-bottom: none;
+    box-shadow: 3px -3px 15px #66aaff;
+  }
+
+  .container .corner-bottom-left {
+    bottom: -12px;
+    left: -12px;
+    border-right: none;
+    border-top: none;
+    box-shadow: -3px 3px 15px #66aaff;
+  }
+
+  /* Center alignment for the form row */
+  .form-row {
+    display: flex;
+    align-items: center;
+    width: 50%; /* Half width */
+    justify-content: center;
+    gap: 30px;
+  }
+
+  /* Center the input group */
+  .centered-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+  <h2>Encrypt</h2>
+
+  <input id="inp" value="dummy">
+  <br>
+  <button onclick="encode()">Encode</button>
+
+  <pre id="out"></pre>
+
+  <script src="main.js"></script>
+</body>
+</html>
